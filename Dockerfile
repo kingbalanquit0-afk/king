@@ -68,6 +68,7 @@ COPY --from=frontend /app/public/build ./public/build
 # Prepare Laravel
 RUN composer dump-autoload --no-dev --optimize \
     && php artisan package:discover --ansi \
+    && php artisan storage:link \
     && chown -R www-data:www-data storage bootstrap/cache
 
 EXPOSE 10000
