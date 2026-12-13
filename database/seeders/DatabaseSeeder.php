@@ -20,12 +20,15 @@ class DatabaseSeeder extends Seeder
         }
 
         User::firstOrCreate(
-            ['email' => 'admin@portfolio.com'],
-            [
-                'name' => 'Admin',
-                'password' => Hash::make($password),
-                'email_verified_at' => now(),
-            ]
-        );
+    ['email' => 'admin@portfolio.com'],
+    [
+        'name' => 'Admin',
+        'password' => Hash::make($password),
+        'email_verified_at' => now(),
+    ]
+);
+
+User::where('email', 'admin@portfolio.com')
+    ->update(['is_admin' => true]);
     }
 }
