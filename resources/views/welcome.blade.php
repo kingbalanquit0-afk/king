@@ -1,3 +1,7 @@
+@php
+    use Illuminate\Support\Facades\Storage;
+@endphp
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -4692,7 +4696,7 @@ body.light-theme .loader-bar {
 
         <img
             class="profile-original"
-            src="{{ asset('storage/' . $siteSetting->profile_image_path) }}"
+            src="{{ Storage::disk('s3')->url($siteSetting->profile_image_path) }}"
             alt="King Vincent Profile Picture"
         >
 
@@ -4772,7 +4776,7 @@ body.light-theme .loader-bar {
 
         <div class="id-photo">
             @if($siteSetting && $siteSetting->profile_image_path)
-                <img src="{{ asset('storage/' . $siteSetting->profile_image_path) }}"
+                <img src="{{ Storage::disk('s3')->url($siteSetting->profile_image_path) }}"
                      alt="Student Picture">
             @else
                 <span>KV</span>
@@ -5068,7 +5072,7 @@ body.light-theme .loader-bar {
                     @elseif(in_array($resumeExtension, ['png', 'jpg', 'jpeg', 'webp']))
 
                         <img
-                            src="{{ asset('storage/' . $resume->file_path) }}"
+                            src="{{ Storage::disk('s3')->url($resume->file_path) }}"
                             alt="Resume of King Vincent"
                             class="resume-direct-image"
                         >
@@ -5151,7 +5155,7 @@ body.light-theme .loader-bar {
     @forelse($certificates as $certificate)
 
         <a
-            href="{{ asset('storage/' . $certificate->file_path) }}"
+            href="{{ Storage::disk('s3')->url($certificate->file_path) }}"
             target="_blank"
             rel="noopener noreferrer"
             class="certificate-card"
@@ -5159,7 +5163,7 @@ body.light-theme .loader-bar {
 
             <div class="certificate-preview">
                 <img
-                    src="{{ asset('storage/' . $certificate->file_path) }}"
+                    src="{{ Storage::disk('s3')->url($certificate->file_path) }}"
                     alt="{{ $certificate->original_name }}"
                     loading="lazy"
                 >
@@ -5320,7 +5324,7 @@ body.light-theme .loader-bar {
             pdfjsLib.GlobalWorkerOptions.workerSrc =
                 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-            const pdfUrl = @json(asset('storage/' . $resume->file_path));
+            const pdfUrl = @json(Storage::disk('s3')->url($resume->file_path));
 
             try {
 

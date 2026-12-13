@@ -1,3 +1,4 @@
+
 <?php
 
 namespace App\Http\Controllers\Admin;
@@ -19,17 +20,29 @@ class PortfolioController extends Controller
         ]);
 
         $file = $request->file('resume');
-        $path = $file->store('resumes', 'public');
+        $disk = Storage::disk('s3');
+
+        $path = $file->store('resumes', 's3');
+
+        if (!$path) {
+            return back()->withErrors([
+                'resume' => 'Resume upload failed. Please try again.'
+            ]);
+        }
 
         $resume = Resume::first();
 
         if ($resume) {
-            Storage::disk('public')->delete($resume->file_path);
+            $oldPath = $resume->file_path;
 
             $resume->update([
                 'file_path' => $path,
                 'original_name' => $file->getClientOriginalName(),
             ]);
+
+            if ($oldPath) {
+                $disk->delete($oldPath);
+            }
         } else {
             Resume::create([
                 'file_path' => $path,
@@ -44,12 +57,13 @@ class PortfolioController extends Controller
     public function resumeDownload()
     {
         $resume = Resume::first();
+        $disk = Storage::disk('s3');
 
-        if (!$resume || !Storage::disk('public')->exists($resume->file_path)) {
+        if (!$resume || !$disk->exists($resume->file_path)) {
             abort(404);
         }
 
-        return Storage::disk('public')->download(
+        return $disk->download(
             $resume->file_path,
             $resume->original_name
         );
@@ -61,7 +75,7 @@ class PortfolioController extends Controller
         $resume = Resume::first();
 
         if ($resume) {
-            Storage::disk('public')->delete($resume->file_path);
+            Storage::disk('s3')->delete($resume->file_path);
             $resume->delete();
         }
 
@@ -76,13 +90,41 @@ class PortfolioController extends Controller
             'certificates.*' => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
         ]);
 
-        foreach ($request->file('certificates') as $file) {
-            $path = $file->store('certificates', 'public');
+        $disk = Storage::disk('s3');
 
-            Certificate::create([
-                'file_path' => $path,
-                'original_name' => $file->getClientOriginalName(),
-            ]);
+        foreach ($request->file('certificates') as $file) {
+            $originalName = $file->getClientOriginalName();
+
+            $path = $file->store('certificates', 's3');
+
+            if (!$path) {
+                return back()->withErrors([
+                    'certificates' => 'A certificate upload failed. Please try again.'
+                ]);
+            }
+
+            $certificate = Certificate::where(
+                'original_name',
+                $originalName
+            )->first();
+
+            if ($certificate) {
+                $oldPath = $certificate->file_path;
+
+                $certificate->update([
+                    'file_path' => $path,
+                    'original_name' => $originalName,
+                ]);
+
+                if ($oldPath) {
+                    $disk->delete($oldPath);
+                }
+            } else {
+                Certificate::create([
+                    'file_path' => $path,
+                    'original_name' => $originalName,
+                ]);
+            }
         }
 
         return back()->with('success', 'Certificates uploaded successfully!');
@@ -91,7 +133,7 @@ class PortfolioController extends Controller
     // CERTIFICATES: Delete
     public function certificateDestroy(Certificate $certificate)
     {
-        Storage::disk('public')->delete($certificate->file_path);
+        Storage::disk('s3')->delete($certificate->file_path);
         $certificate->delete();
 
         return back()->with('success', 'Certificate deleted successfully!');
@@ -107,15 +149,23 @@ class PortfolioController extends Controller
         $file = $request->file('profile_image');
         $setting = SiteSetting::firstOrCreate([]);
 
-        if ($setting->profile_image_path) {
-            Storage::disk('public')->delete($setting->profile_image_path);
+        $path = $file->store('profile', 's3');
+
+        if (!$path) {
+            return back()->withErrors([
+                'profile_image' => 'Profile picture upload failed. Please try again.'
+            ]);
         }
 
-        $path = $file->store('profile', 'public');
+        $oldPath = $setting->profile_image_path;
 
         $setting->update([
             'profile_image_path' => $path,
         ]);
+
+        if ($oldPath) {
+            Storage::disk('s3')->delete($oldPath);
+        }
 
         return back()->with('success', 'Home page picture updated successfully!');
     }
@@ -126,7 +176,7 @@ class PortfolioController extends Controller
         $setting = SiteSetting::first();
 
         if ($setting && $setting->profile_image_path) {
-            Storage::disk('public')->delete($setting->profile_image_path);
+            Storage::disk('s3')->delete($setting->profile_image_path);
 
             $setting->update([
                 'profile_image_path' => null,
