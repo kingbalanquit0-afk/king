@@ -72,4 +72,4 @@ RUN composer dump-autoload --no-dev --optimize \
 
 EXPOSE 10000
 
-CMD ["sh", "-c", "php artisan migrate --force && apache2-foreground"]
+CMD ["sh", "-c", "php artisan migrate --force && echo '=== STARTING DATABASE SEED ===' && php artisan db:seed --force && echo '=== DATABASE SEED FINISHED ===' && apache2-foreground"]
