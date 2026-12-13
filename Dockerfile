@@ -1,3 +1,19 @@
+
+# Build frontend assets using Node.js
+FROM node:22-alpine AS frontend
+
+WORKDIR /app
+
+COPY package*.json ./
+
+RUN npm install
+
+COPY . .
+
+RUN npm run build
+
+
+# PHP and Apache application
 FROM php:8.2-apache
 
 # Install required system packages and PHP extensions
@@ -43,8 +59,11 @@ RUN composer install \
     --no-scripts \
     --optimize-autoloader
 
-# Copy the rest of the Laravel project
+# Copy the Laravel project
 COPY . .
+
+# Copy the compiled Vite assets
+COPY --from=frontend /app/public/build ./public/build
 
 # Prepare Laravel
 RUN composer dump-autoload --no-dev --optimize \
