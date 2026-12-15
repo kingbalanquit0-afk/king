@@ -2454,7 +2454,7 @@ body:has(.admin-shell) .min-h-screen > main {
                                     </div>
 
                                     <div class="action-grid">
-                                        <a href="{{ asset('storage/' . $resume->file_path) }}"
+                                        <a href="{{ \Illuminate\Support\Facades\Storage::disk('s3')->url($resume->file_path) }}"
                                            target="_blank"
                                            class="action-link">
                                             Preview File ↗
@@ -2597,10 +2597,10 @@ body:has(.admin-shell) .min-h-screen > main {
                                 <div class="certificate-card certificate-item">
 
                                     <div class="certificate-image"
-                                         data-image="{{ asset('storage/' . $certificate->file_path) }}"
+                                         data-image="{{ \Illuminate\Support\Facades\Storage::disk('s3')->url($certificate->file_path) }}"
                                          data-name="{{ $certificate->original_name }}">
 
-                                        <img src="{{ asset('storage/' . $certificate->file_path) }}"
+                                         <img src="{{ \Illuminate\Support\Facades\Storage::disk('s3')->url($certificate->file_path) }}"
                                              alt="{{ $certificate->original_name }}"
                                              loading="lazy">
 
@@ -2619,7 +2619,7 @@ body:has(.admin-shell) .min-h-screen > main {
 
                                             <button type="button"
                                                     class="action-link preview-certificate"
-                                                    data-image="{{ asset('storage/' . $certificate->file_path) }}"
+                                                    data-image="{{ \Illuminate\Support\Facades\Storage::disk('s3')->url($certificate->file_path) }}"
                                                     data-name="{{ $certificate->original_name }}">
                                                 Preview
                                             </button>
@@ -2969,7 +2969,7 @@ body:has(.admin-shell) .min-h-screen > main {
                                 <div class="profile-frame">
 
                                     <img id="profile-preview"
-                                         src="{{ $siteSetting && $siteSetting->profile_image_path ? asset('storage/' . $siteSetting->profile_image_path) : '' }}"
+                                         src="{{ $siteSetting && $siteSetting->profile_image_path ? \Illuminate\Support\Facades\Storage::disk('s3')->url($siteSetting->profile_image_path) : '' }}"
                                          alt="Profile Picture"
                                          class="{{ $siteSetting && $siteSetting->profile_image_path ? '' : 'hidden' }}">
 
